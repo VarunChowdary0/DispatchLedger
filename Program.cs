@@ -1,3 +1,6 @@
+using DispatchLedger.middleware;
+using DispatchLedger.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,14 @@ builder.Services.AddControllersWithViews();
 Console.WriteLine("Printing Conn String from appSettings.json: "+builder.Configuration.GetConnectionString("DefaultConnection"));
 Console.WriteLine("App name: "+builder.Configuration["AppSettings:ApplicationName"]);
 Console.WriteLine("Max login attempts: "+builder.Configuration.GetValue<int>("AppSettings:MaxLogInAttempts"));
+
+// strongly typed config:
+builder.Services.Configure<AppSettings>(
+    builder.Configuration.GetSection("AppSettings")
+);
+// builder.Services.AddSingleton<AppSettings>(
+//     builder.Configuration.GetSection("AppSettings").Get<AppSettings>()!
+// );
 
 var app = builder.Build();
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
@@ -21,7 +32,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
-
+app.UseMiddleware<RequestLoggingMiddleware>();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
